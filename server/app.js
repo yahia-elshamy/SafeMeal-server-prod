@@ -7,16 +7,13 @@ const mongoose = require("mongoose");
 // require express and store it into variable to use it
 const express = require("express");
 const app = express();
+const path = require("path"); // ⬅️ [إضافة جديدة] لاستدعاء مكتبة التعامل مع مسارات الملفات
 
 const cors = require("cors");
 app.use(cors({
-    origin: [
-        "http://localhost:5173",
-        "https://your-app.vercel.app"  // ← هتضيفه بعدين
-    ],
+    origin: "*", // ⬅️ [تعديل] اجعلها نجمة لتسمح باستقبال الطلبات من أي مكان عند الرفع
     credentials: true
 }));
-
 
 // use the middleware
 app.use(express.json());
@@ -46,7 +43,7 @@ const ingredientRoutes = require("./Routes/ingredientRoutes");
 const mealRoutes = require("./Routes/mealRoutes");
 const userRoutes = require("./Routes/userRoutes");
 
-// use routes in Endpoints
+// use routes in Endpoints (مسارات الـ API الخلفية)
 app.use("/api/auth", authRoutes);
 app.use("/api/restrictions", RestrictionRoutes);
 app.use("/api/categories", categoryRoutes);
@@ -56,10 +53,25 @@ app.use("/api/users", userRoutes);
 
 // error handler
 const errorMiddleware = require("./Middlewares/ApiErrorMiddleware");
-
 app.use(errorMiddleware);
 
+
+// =============================================================
+// 🔥 [إضافة جديدة كلياً] كود ربط وتشغيل الـ Frontend (React)
+// =============================================================
+
+// 1. إخبار السيرفر بأن يقرأ الملفات الثابتة من مجلد dist الجديد
+app.use(express.static(path.join(__dirname, "dist")));
+
+// 2. أي مسار يكتبه المستخدم في المتصفح غير مسارات الـ API أعلاه، يتم توجيهه لملف index.html الخاص بالرياكت
+app.get("*", (req, res) => {
+    res.sendFile(path.join(__dirname, "dist", "index.html"));
+});
+
+// =============================================================
+
+
 // Run Server
-app.listen(port, ()=>{
+app.listen(port, "0.0.0.0", ()=>{ // ⬅️ [تعديل] إضافة "0.0.0.0" مهمة جداً لتعمل الاستضافة السحابية
     console.log(`The Server is running on port: ${port}`);
 });

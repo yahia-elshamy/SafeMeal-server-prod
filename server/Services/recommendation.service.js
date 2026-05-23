@@ -6,7 +6,7 @@ const filterMealsForUser = async (userId) => {
     const user = await User.findById(userId);
     // if the user doesn't exist
     if(!user)
-        throw new Error("User not found");
+        throw new Error("User not found", {cause: 404});
     
     // if there is no conditions return all meals
     const conditions = user.healthProfile.conditions;
